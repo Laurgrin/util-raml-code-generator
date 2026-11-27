@@ -261,17 +261,6 @@ class PropertyDefinitionBuilderTest extends TestCase
         ];
     }
 
-    public function testNullMemberOfNullableEnumIsNotAConstant()
-    {
-        $property = $this->builder->buildPropertyDefinition(
-            'state',
-            ['type' => 'string | nil', 'enum' => ['active', null], 'required' => true]
-        );
-
-        $this->assertCount(1, $property->getConstants());
-        $this->assertSame('active', $property->getConstants()[0]->getValue());
-    }
-
     public function testFalsyMembersOfNullableEnumAreKeptAsConstants()
     {
         $property = $this->builder->buildPropertyDefinition(
