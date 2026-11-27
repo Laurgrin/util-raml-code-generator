@@ -175,22 +175,6 @@ class Category extends Entity
         return $this;
     }
     /**
-     * @return boolean|null
-     */
-    public function isArchived()
-    {
-        return $this->get('archived');
-    }
-    /**
-     * @param boolean $archived
-     * @return $this
-     */
-    public function setArchived($archived)
-    {
-        $this->set('archived', $archived);
-        return $this;
-    }
-    /**
      * @return integer|null
      */
     public function getScore()
