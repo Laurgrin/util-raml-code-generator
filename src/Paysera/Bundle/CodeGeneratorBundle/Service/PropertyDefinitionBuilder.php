@@ -84,7 +84,7 @@ class PropertyDefinitionBuilder
         }));
     }
 
-    private function getPropertyDefinition(?string $type, array $definition)
+    private function getPropertyDefinition(?string $type, array $definition) : PropertyDefinition
     {
         $property = new PropertyDefinition();
 

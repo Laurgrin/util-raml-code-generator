@@ -223,7 +223,7 @@ class PropertyDefinitionBuilderTest extends TestCase
         );
 
         $this->assertInstanceOf(ArrayPropertyDefinition::class, $property);
-        $this->assertSame('string', $property->getItemsType());
+        $this->assertSame($items['type'], $property->getItemsType());
         $this->assertSame($expectedNullable, $property->isNullable());
     }
 
@@ -232,19 +232,33 @@ class PropertyDefinitionBuilderTest extends TestCase
         return [
             'items declared as a type map' => ['array', ['type' => 'string'], false],
             'nullable array with items declared as a type map' => ['array | nil', ['type' => 'string'], true],
+            'nullable array of integers' => ['array | nil', ['type' => 'integer'], true],
+            'nullable array of booleans' => ['array | nil', ['type' => 'boolean'], true],
         ];
     }
 
-    public function testNullableArrayOfReferencesIsLeftForTheValidatorToReject()
+    /**
+     * @dataProvider dataProviderTestNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject
+     */
+    public function testNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject(string $itemsType)
     {
         $property = $this->builder->buildPropertyDefinition(
             'owners',
-            ['type' => 'array | nil', 'items' => ['type' => 'Owner'], 'required' => true]
+            ['type' => 'array | nil', 'items' => ['type' => $itemsType], 'required' => true]
         );
 
         $this->assertSame(PropertyDefinition::TYPE_REFERENCE, $property->getType());
         $this->assertSame('array | nil', $property->getReference());
         $this->assertFalse($property->isNullable());
+    }
+
+    public function dataProviderTestNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject()
+    {
+        return [
+            'references' => ['Owner'],
+            'numbers' => ['number'],
+            'objects' => ['object'],
+        ];
     }
 
     public function testNullMemberOfNullableEnumIsNotAConstant()
@@ -256,6 +270,31 @@ class PropertyDefinitionBuilderTest extends TestCase
 
         $this->assertCount(1, $property->getConstants());
         $this->assertSame('active', $property->getConstants()[0]->getValue());
+    }
+
+    public function testFalsyMembersOfNullableEnumAreKeptAsConstants()
+    {
+        $property = $this->builder->buildPropertyDefinition(
+            'state',
+            ['type' => 'string | nil', 'enum' => ['0', '', 'active', null], 'required' => true]
+        );
+
+        $this->assertSame(
+            ['0', '', 'active'],
+            array_map(function ($constant) {
+                return $constant->getValue();
+            }, $property->getConstants())
+        );
+    }
+
+    public function testEmptyMemberOfNonNullableEnumIsNotMistakenForNull()
+    {
+        $property = $this->builder->buildPropertyDefinition(
+            'state',
+            ['type' => 'string', 'enum' => ['', 'active'], 'required' => true]
+        );
+
+        $this->assertCount(2, $property->getConstants());
     }
 
     public function testNullMemberOfUnsupportedNullableUnionIsLeftForTheValidatorToReject()

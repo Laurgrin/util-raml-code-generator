@@ -82,9 +82,12 @@ class EntityGenerator implements GeneratorInterface
     {
         foreach ($type->getProperties() as $property) {
             if ($property->isNullable()) {
-                throw new UnrecognizedTypeException(
-                    sprintf('Did not found defined type "%s"', $property->getDeclaredType())
-                );
+                throw new UnrecognizedTypeException(sprintf(
+                    'The JavaScript generator does not support nullable property "%s" of type "%s" (declared "%s")',
+                    $property->getName(),
+                    $type->getName(),
+                    $property->getDeclaredType()
+                ));
             }
         }
     }

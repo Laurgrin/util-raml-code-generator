@@ -21,7 +21,6 @@ class Category
     private $archived;
     private $score;
     private $nickname;
-    private $tags;
     private $state;
     private $payload;
     private $priceAmount;
@@ -31,8 +30,7 @@ class Category
     public function __construct()
     {
                 
-        $this->titles = [];                                
-        $this->tags = [];                
+        $this->titles = [];                                            
     }
 
     /**
@@ -184,22 +182,6 @@ class Category
     public function setNickname($nickname)
     {
         $this->nickname = $nickname;
-        return $this;
-    }
-    /**
-     * @return string[]
-     */
-    public function getTags()
-    {
-        return $this->tags;
-    }
-    /**
-     * @param string[] $tags
-     * @return $this
-     */
-    public function setTags(array $tags)
-    {
-        $this->tags = $tags;
         return $this;
     }
     /**

@@ -33,13 +33,11 @@ class PropertyTypeResolver
             return false;
         }
 
-        if (substr($definition['type'], -1) === self::NULLABLE_SHORTHAND_SUFFIX) {
+        if ($this->hasNullableShorthandSuffix($definition['type'])) {
             return true;
         }
 
-        $members = array_map('trim', explode(self::UNION_SEPARATOR, $definition['type']));
-
-        return count(array_filter($members, [$this, 'isNullTypeName'])) > 0;
+        return count($this->filterNullTypeNames($this->splitUnionMembers($definition['type']))) > 0;
     }
 
     public function isDateTime(array $definition) : bool
@@ -71,28 +69,36 @@ class PropertyTypeResolver
 
     private function unwrapNullableType(string $type) : ?string
     {
-        if (substr($type, -1) === self::NULLABLE_SHORTHAND_SUFFIX) {
+        if ($this->hasNullableShorthandSuffix($type)) {
             return trim(substr($type, 0, -1));
         }
 
-        if (strpos($type, self::UNION_SEPARATOR) === false) {
-            return null;
-        }
-
-        $members = array_map(
-            'trim',
-            explode(self::UNION_SEPARATOR, $type, self::NULLABLE_UNION_MEMBERS + 1)
-        );
+        $members = $this->splitUnionMembers($type);
         if (count($members) !== self::NULLABLE_UNION_MEMBERS) {
             return null;
         }
 
-        $nilPositions = array_keys(array_filter($members, [$this, 'isNullTypeName']));
+        $nilPositions = array_keys($this->filterNullTypeNames($members));
         if (count($nilPositions) !== 1) {
             return null;
         }
 
         return $members[$nilPositions[0] === 0 ? 1 : 0];
+    }
+
+    private function hasNullableShorthandSuffix(string $type) : bool
+    {
+        return substr($type, -1) === self::NULLABLE_SHORTHAND_SUFFIX;
+    }
+
+    private function splitUnionMembers(string $type) : array
+    {
+        return array_map('trim', explode(self::UNION_SEPARATOR, $type));
+    }
+
+    private function filterNullTypeNames(array $members) : array
+    {
+        return array_filter($members, [$this, 'isNullTypeName']);
     }
 
     private function isNullTypeName(string $member) : bool
@@ -106,7 +112,7 @@ class PropertyTypeResolver
             $type === ''
             || $this->isNullTypeName($type)
             || strpos($type, self::UNION_SEPARATOR) !== false
-            || substr($type, -1) === self::NULLABLE_SHORTHAND_SUFFIX
+            || $this->hasNullableShorthandSuffix($type)
             || strpos($type, '[]') !== false
         ) {
             return false;

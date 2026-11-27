@@ -56,9 +56,6 @@ class CategoryNormalizer implements NormalizerInterface, DenormalizerInterface
         if (isset($data['nickname'])) {
             $entity->setNickname($data['nickname']);
         }
-        if (isset($data['tags'])) {
-            $entity->setTags($data['tags']);
-        }
         if (isset($data['state'])) {
             $entity->setState($data['state']);
         }
@@ -93,7 +90,6 @@ class CategoryNormalizer implements NormalizerInterface, DenormalizerInterface
             'archived' => $entity->isArchived(),
             'score' => $entity->getScore(),
             'nickname' => $entity->getNickname(),
-            'tags' => $entity->getTags(),
             'state' => $entity->getState(),
             'payload' => $entity->getPayload(),
             'price' => $entity->getPrice() !== null ? $this->moneyNormalizer->mapFromEntity($entity->getPrice()) : null,

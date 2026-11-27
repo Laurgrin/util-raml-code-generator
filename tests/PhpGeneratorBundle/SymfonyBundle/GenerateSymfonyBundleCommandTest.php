@@ -3,6 +3,7 @@
 namespace Tests\PhpGeneratorBundle\SymfonyBundle;
 
 use Doctrine\Common\Util\Inflector;
+use Paysera\Bundle\CodeGeneratorBundle\Exception\UnrecognizedTypeException;
 use Paysera\Bundle\PhpGeneratorBundle\Command\GenerateSymfonyBundleCommand;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -62,6 +63,30 @@ class GenerateSymfonyBundleCommandTest extends KernelTestCase
         ]);
 
         $this->ensureDirectoryTreeMatches($apiName);
+    }
+
+    public function testGenerateCodeRejectsNullableArrays()
+    {
+        $apiName = 'nullable-array';
+        $this->removeTargetDir($apiName);
+        $generatedDir = sprintf('%s/Fixtures/generated/%s', __DIR__, $apiName);
+
+        try {
+            $this->commandTester->execute([
+                'raml_file' => sprintf('%s/Fixtures/raml/%s/api.raml', __DIR__, $apiName),
+                'output_dir' => $generatedDir,
+                'namespace' => 'Vendor\\Test\\NullableArrayApiBundle',
+            ]);
+            $this->fail('Expected the nullable array contract to be rejected');
+        } catch (UnrecognizedTypeException $exception) {
+            $this->assertSame(
+                'The Symfony bundle does not support nullable array property "tags" of type "Item" '
+                . '(declared "array | nil")',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertFileDoesNotExist($generatedDir);
     }
 
     public function dataProviderTestGenerateCode()

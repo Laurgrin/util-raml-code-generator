@@ -208,11 +208,12 @@ provides no such column type — the host application has to register a custom D
 name for the mapping to load.
 
 An `array` is nullable only when its `items` are `integer`, `string` or `boolean`, and only in the
-REST client; in the Symfony bundle an array property remains a collection initialised to `[]`.
-Every other `items` type is rejected. For `datetime`, `file` and named types that is required
-for correctness, their generated getter mapping `null` to `[]`; for `number` it is conservative,
-the return-type template emitting `|null` only for the three types above. The JavaScript generator
-does not support nullable types and rejects a contract that declares one.
+REST client; the Symfony bundle generator rejects a nullable array property, since its array
+property remains a collection initialised to `[]`. Every other `items` type is rejected. For
+`datetime`, `file` and named types that is required for correctness, their generated getter mapping
+`null` to `[]`; for `number` it is conservative, the return-type template emitting `|null` only for
+the three types above. The JavaScript generator does not support nullable types and rejects a
+contract that declares one, naming the property.
 
 Three spellings are equivalent:
 

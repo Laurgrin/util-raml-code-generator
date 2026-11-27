@@ -6,9 +6,11 @@ namespace Paysera\Bundle\PhpGeneratorBundle\Service\Generator\SymfonyBundle;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\ApiDefinition;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\DateTimeTypeDefinition;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\FilterTypeDefinition;
+use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\PropertyDefinition;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\ResultTypeDefinition;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\Definition\TypeDefinition;
 use Paysera\Bundle\CodeGeneratorBundle\Entity\SourceCode;
+use Paysera\Bundle\CodeGeneratorBundle\Exception\UnrecognizedTypeException;
 use Paysera\Bundle\CodeGeneratorBundle\Service\Generator\GeneratorInterface;
 use Paysera\Bundle\CodeGeneratorBundle\Service\StringConverter;
 use Paysera\Bundle\CodeGeneratorBundle\Service\TypeConfigurationProvider;
@@ -44,10 +46,26 @@ class EntityGenerator implements GeneratorInterface
                 continue;
             }
 
+            $this->rejectNullableArrayProperties($type);
+
             $items[] = $this->generateEntity($type, $definition);
         }
 
         return $items;
+    }
+
+    private function rejectNullableArrayProperties(TypeDefinition $type) : void
+    {
+        foreach ($type->getProperties() as $property) {
+            if ($property->isNullable() && $property->getType() === PropertyDefinition::TYPE_ARRAY) {
+                throw new UnrecognizedTypeException(sprintf(
+                    'The Symfony bundle does not support nullable array property "%s" of type "%s" (declared "%s")',
+                    $property->getName(),
+                    $type->getName(),
+                    $property->getDeclaredType()
+                ));
+            }
+        }
     }
 
     private function generateEntity(TypeDefinition $type, ApiDefinition $definition)

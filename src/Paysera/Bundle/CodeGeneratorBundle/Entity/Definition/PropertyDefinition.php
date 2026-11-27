@@ -60,15 +60,9 @@ class PropertyDefinition
      */
     private $required;
 
-    /**
-     * @var bool
-     */
-    private $nullable;
+    private bool $nullable;
 
-    /**
-     * @var string|null
-     */
-    private $declaredType;
+    private ?string $declaredType = null;
 
     /**
      * @var Constant[]
@@ -183,10 +177,7 @@ class PropertyDefinition
         return $this->required;
     }
 
-    /**
-     * @return bool
-     */
-    public function canBeNull()
+    public function canBeNull() : bool
     {
         return !$this->required || $this->nullable;
     }
@@ -202,39 +193,23 @@ class PropertyDefinition
         return $this;
     }
 
-    /**
-     * @return bool
-     */
-    public function isNullable()
+    public function isNullable() : bool
     {
         return $this->nullable;
     }
 
-    /**
-     * @param bool $nullable
-     *
-     * @return $this
-     */
-    public function setNullable($nullable)
+    public function setNullable(bool $nullable) : self
     {
         $this->nullable = $nullable;
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
-    public function getDeclaredType()
+    public function getDeclaredType() : ?string
     {
         return $this->declaredType;
     }
 
-    /**
-     * @param string|null $declaredType
-     *
-     * @return $this
-     */
-    public function setDeclaredType($declaredType)
+    public function setDeclaredType(?string $declaredType) : self
     {
         $this->declaredType = $declaredType;
         return $this;

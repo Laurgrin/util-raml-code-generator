@@ -96,7 +96,11 @@ class GeneratePackageCommandTest extends KernelTestCase
             ]);
             $this->fail('Expected the nullable contract to be rejected');
         } catch (UnrecognizedTypeException $exception) {
-            $this->assertSame('Did not found defined type "string | nil"', $exception->getMessage());
+            $this->assertSame(
+                'The JavaScript generator does not support nullable property "nickname" of type "Item" '
+                . '(declared "string | nil")',
+                $exception->getMessage()
+            );
         }
 
         $this->assertFileDoesNotExist($generatedDir);
