@@ -62,7 +62,7 @@ class PropertyDefinition
 
     private bool $nullable;
 
-    private ?string $declaredType = null;
+    private ?string $declaredType;
 
     /**
      * @var Constant[]
@@ -83,6 +83,7 @@ class PropertyDefinition
     {
         $this->required = false;
         $this->nullable = false;
+        $this->declaredType = null;
         $this->constants = [];
         $this->ramlPrimitiveTypesMap = [
             PropertyDefinition::TYPE_NUMBER => PropertyDefinition::TYPE_STRING,
