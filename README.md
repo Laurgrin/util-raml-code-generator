@@ -212,18 +212,15 @@ An `array` cannot be nullable: an empty array already means "no values", and an 
 property as a plain `array`. The JavaScript generator does not support nullable types and rejects a
 contract that declares one, naming the property.
 
-Three spellings are equivalent:
+Two spellings are equivalent, both defined by RAML 1.0:
 
 ```yaml
 type: boolean | nil
 type: boolean?
-type: boolean | null
 ```
 
-`X | nil` and `X?` are the RAML 1.0 spellings, and RAML allows `?` only on scalars and named
-types. `X | null` is not standard RAML: `nil` is the only null type the specification defines, and
-`null` is accepted here only because the RAML parser this generator uses treats it as an alias.
-Other RAML tools may reject it, so prefer `nil`.
+RAML allows `?` only on scalars and named types. `X | null` is not standard RAML, since `nil` is
+the only null type the specification defines, and is rejected.
 
 Getters return `null`, and normalizers and Doctrine columns generated for the Symfony bundle treat
 the value as nullable.

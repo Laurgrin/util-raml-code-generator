@@ -137,22 +137,10 @@ class PropertyDefinitionBuilderTest extends TestCase
                 'nil',
                 false,
             ],
-            'null is the same concept as nil' => [
+            'null is not a nil declaration' => [
                 'boolean | null',
-                PropertyDefinition::TYPE_BOOLEAN,
-                null,
-                true,
-            ],
-            'null before the declared type' => [
-                'null | Owner',
                 PropertyDefinition::TYPE_REFERENCE,
-                'Owner',
-                true,
-            ],
-            'nil unioned with null declares no type to fall back to' => [
-                'nil | null',
-                PropertyDefinition::TYPE_REFERENCE,
-                'nil | null',
+                'boolean | null',
                 false,
             ],
             'shorthand suffix marks a scalar nullable' => [

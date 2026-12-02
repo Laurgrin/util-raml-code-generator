@@ -11,7 +11,7 @@ class PropertyTypeResolver
     private const UNION_SEPARATOR = '|';
     private const NULLABLE_UNION_MEMBERS = 2;
     private const NULLABLE_SHORTHAND_SUFFIX = '?';
-    private const NULL_TYPE_NAMES = ['nil', 'null'];
+    private const NULL_TYPE_NAME = 'nil';
 
     public function resolveType(array $definition) : ?string
     {
@@ -103,7 +103,7 @@ class PropertyTypeResolver
 
     private function isNullTypeName(string $member) : bool
     {
-        return in_array($member, self::NULL_TYPE_NAMES, true);
+        return $member === self::NULL_TYPE_NAME;
     }
 
     private function isExpressibleType(string $type) : bool

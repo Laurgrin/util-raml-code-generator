@@ -23,7 +23,7 @@ class PropertyTypeResolverTest extends TestCase
             'reference shorthand' => [['type' => 'Owner?'], true],
             'nil after the type' => [['type' => 'string | nil'], true],
             'nil before the type' => [['type' => 'nil | string'], true],
-            'null alias' => [['type' => 'string | null'], true],
+            'null is not a null member' => [['type' => 'string | null'], false],
             'unsupported union naming nil' => [['type' => 'string | integer | nil'], true],
             'bare nil' => [['type' => 'nil'], true],
             'plain type' => [['type' => 'string'], false],
