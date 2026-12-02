@@ -60,7 +60,7 @@ class PropertyTypeResolver
         }
 
         $unwrappedType = $this->unwrapNullableType($definition['type']);
-        if ($unwrappedType === null || !$this->isExpressibleType($unwrappedType, $definition)) {
+        if ($unwrappedType === null || !$this->isExpressibleType($unwrappedType)) {
             return null;
         }
 
@@ -106,22 +106,15 @@ class PropertyTypeResolver
         return in_array($member, self::NULL_TYPE_NAMES, true);
     }
 
-    private function isExpressibleType(string $type, array $definition) : bool
+    private function isExpressibleType(string $type) : bool
     {
-        if (
+        return !(
             $type === ''
+            || $type === PropertyDefinition::TYPE_ARRAY
             || $this->isNullTypeName($type)
             || strpos($type, self::UNION_SEPARATOR) !== false
             || $this->hasNullableShorthandSuffix($type)
             || strpos($type, '[]') !== false
-        ) {
-            return false;
-        }
-
-        if ($type === PropertyDefinition::TYPE_ARRAY) {
-            return in_array($definition['items']['type'] ?? null, PropertyDefinition::getScalarTypes(), true);
-        }
-
-        return true;
+        );
     }
 }

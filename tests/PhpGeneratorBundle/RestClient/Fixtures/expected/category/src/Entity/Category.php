@@ -207,22 +207,6 @@ class Category extends Entity
         return $this;
     }
     /**
-     * @return string[]|null
-     */
-    public function getTags()
-    {
-        return $this->get('tags');
-    }
-    /**
-     * @param string[] $tags
-     * @return $this
-     */
-    public function setTags(array $tags)
-    {
-        $this->set('tags', $tags);
-        return $this;
-    }
-    /**
      * @return string|null
      */
     public function getState()

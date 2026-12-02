@@ -207,12 +207,9 @@ generators. For `file` the Symfony bundle additionally emits `<field type="file"
 provides no such column type — the host application has to register a custom DBAL type under that
 name for the mapping to load.
 
-An `array` is nullable only when its `items` are `integer`, `string` or `boolean`, and only in the
-REST client; the Symfony bundle generator rejects a nullable array property, since its array
-property remains a collection initialised to `[]`. Every other `items` type is rejected. For
-`datetime`, `file` and named types that is required for correctness, their generated getter mapping
-`null` to `[]`; for `number` it is conservative, the return-type template emitting `|null` only for
-the three types above. The JavaScript generator does not support nullable types and rejects a
+An `array` cannot be nullable: an empty array already means "no values", and an array that is never
+`null` spares callers a type check before counting it. `array | nil` is rejected, so declare the
+property as a plain `array`. The JavaScript generator does not support nullable types and rejects a
 contract that declares one, naming the property.
 
 Three spellings are equivalent:
@@ -232,15 +229,14 @@ Getters return `null`, and normalizers and Doctrine columns generated for the Sy
 the value as nullable.
 
 Setters are inconsistent about `null`, and the generator does not change that. A setter that
-carries a type declaration — `array`, `\DateTimeInterface`, or a named class — rejects `null` with
+carries a type declaration — `\DateTimeInterface` or a named class — rejects `null` with
 a `TypeError`. A setter for a scalar or `object` property carries no type declaration and so
 accepts `null` and forwards it, even though its `@param` docblock names only the non-null type;
 the `file` setter forwards `null` explicitly. So a `null` value can be sent back for scalar,
 `object` and `file` properties, and cannot for the rest.
 
 Unions of any other shape — `string | integer`, three or more members, a malformed union such as
-`string |`, or a union whose non-null member cannot be expressed on its own such as `array | nil`
-without an `items` node — are rejected with `Did not found defined type`.
+`string |`, or a nullable array such as `array | nil` — are rejected with `Did not found defined type`.
 
 The array shorthand is not combinable with `nil`: `string[] | nil` is left as a plain array
 property and fails the same way a bare `type: string[]` already does, rather than being rejected

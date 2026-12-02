@@ -111,7 +111,6 @@ $category->setUpdatedAt($updatedAt);
 $category->setKeyword($keyword);
 $category->setScore($score);
 $category->setNickname($nickname);
-$category->setTags($tags);
 $category->setState($state);
 $category->setPayload($payload);
 $category->setAttachment($attachment);

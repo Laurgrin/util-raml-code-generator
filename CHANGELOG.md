@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Nullable property types in the PHP generators: `type: X | nil` or `type: X?` makes the generated accessor admit `null` independently of `required`. See [Nullable types](README.md#nullable-types) for the supported types and limits.
 - The enum of a nullable property may list `~`; that member generates no constant.
 ### Changed
-- The JavaScript generator rejects a contract that declares a nullable property, and the Symfony bundle generator rejects a nullable array property.
+- The JavaScript generator rejects a contract that declares a nullable property.
 ### Fixed
 - The REST client getter of an `object` property is indented like the other getters.
 

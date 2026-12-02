@@ -212,35 +212,22 @@ class PropertyDefinitionBuilderTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider dataProviderTestArrayItemsType
-     */
-    public function testArrayItemsType(string $declaredType, array $items, bool $expectedNullable)
+    public function testArrayItemsType()
     {
         $property = $this->builder->buildPropertyDefinition(
             'tags',
-            ['type' => $declaredType, 'items' => $items, 'required' => true]
+            ['type' => 'array', 'items' => ['type' => 'string'], 'required' => true]
         );
 
         $this->assertInstanceOf(ArrayPropertyDefinition::class, $property);
-        $this->assertSame($items['type'], $property->getItemsType());
-        $this->assertSame($expectedNullable, $property->isNullable());
-    }
-
-    public function dataProviderTestArrayItemsType()
-    {
-        return [
-            'items declared as a type map' => ['array', ['type' => 'string'], false],
-            'nullable array with items declared as a type map' => ['array | nil', ['type' => 'string'], true],
-            'nullable array of integers' => ['array | nil', ['type' => 'integer'], true],
-            'nullable array of booleans' => ['array | nil', ['type' => 'boolean'], true],
-        ];
+        $this->assertSame('string', $property->getItemsType());
+        $this->assertFalse($property->isNullable());
     }
 
     /**
-     * @dataProvider dataProviderTestNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject
+     * @dataProvider dataProviderTestNullableArrayIsLeftForTheValidatorToReject
      */
-    public function testNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject(string $itemsType)
+    public function testNullableArrayIsLeftForTheValidatorToReject(string $itemsType)
     {
         $property = $this->builder->buildPropertyDefinition(
             'owners',
@@ -252,9 +239,12 @@ class PropertyDefinitionBuilderTest extends TestCase
         $this->assertFalse($property->isNullable());
     }
 
-    public function dataProviderTestNullableArrayOfInexpressibleItemsIsLeftForTheValidatorToReject()
+    public function dataProviderTestNullableArrayIsLeftForTheValidatorToReject()
     {
         return [
+            'strings' => ['string'],
+            'integers' => ['integer'],
+            'booleans' => ['boolean'],
             'references' => ['Owner'],
             'numbers' => ['number'],
             'objects' => ['object'],
